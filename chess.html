@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>8x8 Grid</title>
+    <style>
+      body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+        background-color: #ca6b12c0;
+        opacity: 1;
+        background-image: radial-gradient(circle at center center, #ca6b12c0, #e5e5f7c0), repeating-radial-gradient(circle at center center, #ca6b12c0, #ca6b12c0, 10px, transparent 20px, transparent 10px);
+        background-blend-mode: multiply;
+      }
+
+      .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100vw;
+      }
+
+      .grid-container {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+        gap: 2px; 
+        width: 100%;
+        aspect-ratio: 1/1;
+        max-width: 500px; 
+        background: linear-gradient(135deg, #4e342e, #6d4c41, #8d6e63, #a1887f, #d7ccc8);
+      }
+
+      .grid-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .grid-item:nth-child(odd) {
+          background-color: rgba(255, 255, 255, 0.781);
+      }
+
+      .grid-item:nth-child(even) {
+          background-color: rgba(90, 43, 4, 0.795);
+      }
+
+      .grid-item:nth-child(8n+9),
+      .grid-item:nth-child(8n+11),
+      .grid-item:nth-child(8n+13),
+      .grid-item:nth-child(8n+15),
+      .grid-item:nth-child(16n+2),
+      .grid-item:nth-child(16n+4),
+      .grid-item:nth-child(16n+6),
+      .grid-item:nth-child(16n+8) {
+        background-color: rgba(255, 255, 255, 0.781);
+      }
+
+      .grid-item:nth-child(16n+10),
+      .grid-item:nth-child(16n+12),
+      .grid-item:nth-child(16n+14),
+      .grid-item:nth-child(16n+16),
+      .grid-item:nth-child(16n+1),
+      .grid-item:nth-child(16n+3),
+      .grid-item:nth-child(16n+5),
+      .grid-item:nth-child(16n+7) { 
+        background-color: rgba(90, 43, 4, 0.795);
+      } 
+
+      .fa-solid{
+        text-shadow: 1px 1px 10px rgba(0, 0, 0, 0.493);
+      }
+
+      .p2{
+        color: rgb(255, 255, 255);
+        /* filter: drop-shadow( 0 0 10px rgba(0, 0, 0, 0.925)); */
+        text-shadow: 1px 1px 10px rgba(0, 0, 0, 0.836);
+      }
+
+      .popup-container, .popup-container2 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.7);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+}
+
+.popup-container.show{
+  visibility: visible;
+  opacity: 1;
+}
+
+.popup-container2.show {
+  visibility: visible;
+  opacity: 1;
+}
+
+.popup-content {
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  width: 300px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.popup-content h2 {
+  margin-bottom: 20px;
+  font-size: 24px;
+  color: #333;
+}
+
+.piece-options {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.piece-option {
+  background-color: #007BFF;
+  color: white;
+  margin-bottom: 3px;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.piece-option:hover {
+  background-color: #0056b3;
+}
+
+.gameinfo{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #007BFF;
+  width: 100%;
+  max-width: 500px; 
+  padding: 10px 9px;
+  margin: 0;
+}
+
+.gameinfo .first{
+  display: flex;
+  align-items: center;
+}
+
+.icn{
+  height: 100%;
+  aspect-ratio: 1/1;
+  margin: 0 10px;
+  font-size: 40px;
+}
+
+.pinfo{
+  color: white;
+}
+
+#turnss{
+  color: white;
+  background-color: red;
+  padding: 8px 13px;
+  border: none;
+  text-shadow: 4px 2px 2px rgba(0, 0, 0, 0.7);
+}
+
+#turnss2{
+  color: white;
+  background-color: rgb(2, 221, 2);
+  padding: 9px 13px;
+  border: none;
+  text-shadow: 4px 2px 2px rgba(0, 0, 0, 0.7);
+}
+
+.time{
+  background-color: grey;
+  color: #fff;
+  padding: 7px 12px;
+  margin-right: 10px;
+  border: 1px solid white;
+  opacity: 0.5;
+}
+
+.message{
+  color: white;
+  background-color: #ff0062;
+  width: 18rem;
+  padding: 11px 0;
+  font-size: 18px;
+  text-align: center;
+  display: none;
+  opacity: 0;
+  animation: fadeOut 7s forwards;
+}
+
+    </style>
+</head>
+<body>
+  <div class='container'>
+    <div class="message" id="message">frtghh</div>
+    <div class='gameinfo'>
+      <div class="first">
+        <div class="icn"><i class="fa-solid fa-chess-king"></i></div>
+        <div class='pinfo'>
+          <p>player2</p>
+          <div class
+          ="chesspiece" id="chesspiece"></div>
+        </div>
+      </div>
+      <div id="turnss">your turn</div>
+      <div class="time" id="time2">0 : 00</div>
+    </div>
+
+    <div class="grid-container">
+      <div class="grid-item"><i class="fa-solid fa-chess-rook"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-knight"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-bishop"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-queen"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-king"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-bishop"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-knight"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-rook"></i></div>
+
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn"></i></div>
+
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+      <div class="grid-item"></div>
+
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-pawn p2"></i></div>
+      
+      <div class="grid-item"><i class="fa-solid fa-chess-rook p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-knight p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-bishop p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-queen p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-king p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-bishop p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-knight p2"></i></div>
+      <div class="grid-item"><i class="fa-solid fa-chess-rook p2"></i></div>
+    </div>
+
+    <div class='gameinfo'>
+      <div class="first">
+        <div class="icn"><i class="fa-solid fa-chess-king p2"></i></div>
+        <div class='pinfo'>
+          <p>player1</p>
+          <div class="chesspiece" id="chesspiece"></div>
+        </div>
+      </div>
+      <div id="turnss2">your turn</div>
+      <div class="time" id="time">0 : 00</div>
+    </div>
+
+    <div id="popup" class="popup-container">
+      <div class="popup-content">
+        <h2>Select a piece</h2>
+        <div class="piece-options">
+          <div onclick="selectopt('Q')" class="piece-option">Queen</div>
+          <div onclick="selectopt('B')" class="piece-option">Bishop</div>
+          <div onclick="selectopt('N')" class="piece-option">Knight</div>
+          <div onclick="selectopt('R')" class="piece-option">Rook</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="popup2" class="popup-container2">
+      <div class="popup-content">
+        <h2>Select a piece</h2>
+        <div class="piece-options">
+          <div onclick="selectopt('q')" class="piece-option">Queen</div>
+          <div onclick="selectopt('b')" class="piece-option">Bishop</div>
+          <div onclick="selectopt('n')" class="piece-option">Knight</div>
+          <div onclick="selectopt('r')" class="piece-option">Rook</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="popup4" class="popup-container2" >
+      <div class="popup-content" style="background: linear-gradient(135deg, #007BFF 0%, #4facfe 50%, #0056b3 100%);">
+        <h2 id="text" style=" color: white;">Select a piece</h2>
+      </div>
+    </div>
+
+    <div id="popup3" class="popup-container2" style="opacity: 1; visibility: visible;"> 
+      <div class="popup-content" id="con1">
+        <h2>Start game with timer</h2>
+        <div class="piece-options">
+          <div class="piece-option" id="yes">yes</div>
+          <div class="piece-option" id="no">no</div>
+        </div>
+      </div>
+      <div class="popup-content" id="con2" style="display: none;">
+        <h2>Select level</h2>
+        <div class="piece-options">
+          <div class="piece-option" id="mid" style="background-color: #7fbdff;">medium</div>
+          <div class="piece-option" id="hard" style="background-color: #7fbdff;">hard</div>
+          <div class="piece-option" id="start" style="margin-top: 13px; margin-bottom: 8px;" >start</div>
+          <div class="piece-option" id="back">go back</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
+  <script>
+    
+      
+      const pop = document.getElementById('popup3');
+      const pop4 = document.getElementById('popup4');
+      document.getElementById('yes').addEventListener('click', () => {
+        document.getElementById('con2').style.display = 'block'
+        document.getElementById('con1').style.display = 'none'
+      })
+      document.getElementById('back').addEventListener('click', () => {
+        document.getElementById('con1').style.display = 'block'
+        document.getElementById('con2').style.display = 'none'
+      })
+      document.getElementById('no').addEventListener('click', () => {
+        pop.style.visibility = 'hidden'
+        pop.style.opacity = 0
+      });
+
+      const jsConfetti = new JSConfetti({pop4})
+
+      function celebratewinner(text) {
+        pop4.style.visibility = 'visible'
+        pop4.style.opacity = 1
+        document.getElementById('text').innerHTML = text
+        jsConfetti.addConfetti()
+        setTimeout(() => {
+          pop4.style.visibility = 'hidden'
+          pop4.style.opacity = 0
+          document.getElementById('con1').style.display = 'block'
+          document.getElementById('con2').style.display = 'none';
+          resetBoard()
+          pop.style.visibility = 'visible'
+          pop.style.opacity = 1
+        }, 3000) 
+      }
+
+      let level;
+
+      
+      const slevel = document.getElementById('hard')
+      const flevel = document.getElementById('mid')
+      let seconds = 60;
+      let minutes 
+      let running = false;
+      let seconds2 = 60;
+      let minutes2 
+      let running2 = false;
+
+      flevel.addEventListener('click', () => {
+        level = 'mid';
+        flevel.style.backgroundColor = '#007BFF'
+        slevel.style.backgroundColor = '#7fbdff'
+      })
+
+      slevel.addEventListener('click', () => {
+        level = 'hard'
+        slevel.style.backgroundColor = '#007BFF'
+        flevel.style.backgroundColor = '#7fbdff'
+      })
+
+      document.getElementById('start').addEventListener('click', () => {
+        
+        const pop = document.getElementById('popup3');
+        if (level === 'mid'){
+          minutes = 59;
+          minutes2 = 59;
+          seconds = 60
+          seconds2 = 60
+          updatetime()
+          updatetime2
+          starttimer()
+          document.getElementById('time').style.opacity = 1
+          document.getElementById('time2').style.opacity = 1
+          
+          pop.style.visibility = 'hidden'
+          pop.style.opacity = 0
+        } else if (level === 'hard') {
+          minutes = 9;
+          minutes2 = 9;
+          seconds = 60
+          seconds2 = 60
+          updatetime()
+          updatetime2
+          starttimer()
+          document.getElementById('time').style.opacity = 1
+          document.getElementById('time2').style.opacity = 1
+
+          pop.style.visibility = 'hidden'
+          pop.style.opacity = 0
+        }else{
+          alert('please select a level')
+        }
+
+      })
+
+      function starttimer() {
+        if (!running){
+          interval = setInterval(() => {
+            seconds--
+            if (seconds === 0 && minutes === 0) {
+              celebratewinner('player2 wins')
+              // showMessage('player2 wins')
+              // alert('player2 wins')
+              pausetime2()
+              resetBoard()
+            }else if (seconds === 0) {
+              minutes--
+              seconds = 60
+            }
+            updatetime()
+          }, 1000)
+          
+          running = true
+        }
+      }
+
+      function pausetime() {
+        clearInterval(interval);
+        running = false
+      }
+
+      function updatetime() {
+        document.getElementById('time').innerHTML = `${pad(minutes)} : ${pad(seconds)}`
+      }
+
+      function pad(thime){
+        if (thime < 10) {
+          return '0' + thime
+        } else{
+          return thime
+        }
+      }
+
+      function starttimer2() {
+        if (!running2){
+          interval2 = setInterval(() => {
+            seconds2--
+            if (seconds2 === 0 && minutes2 === 0) {
+              celebratewinner('player1 wins')
+              // showMessage('player1 wins')
+              // alert('player1 wins');
+              pausetime2()
+              resetBoard();
+            }if (seconds2 === 0) {
+              minutes2--
+              seconds2 = 60
+            }
+            updatetime2()
+          }, 1000)
+          
+          running2 = true
+        }
+      }
+
+      function pausetime2() {
+        clearInterval(interval2);
+        running2 = false
+      }
+
+      function updatetime2(k) {
+        document.getElementById('time2').innerHTML = `${pad2(minutes2)} : ${pad2(seconds2)}`
+      }
+
+      function pad2(thime2){
+        if (thime2 < 10) {
+          return '0' + thime2
+        } else{
+          return thime2
+        }
+      }
+
+      function showMessage(message) {
+        let messagediv = document.getElementById('message');
+        if (messagediv) {
+          messagediv.style.display = 'block';
+          messagediv.innerHTML = message;
+          messagediv.style.opacity = 1;
+          setTimeout(() => {
+            messagediv.style.opacity = 0;
+            messagediv.style.display = 'none';
+          }, 3000);
+        }
+      }
+
+      const board = [
+        ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+        ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+        ['', '', '', '', '', '', '', ''],
+        ['', '', '', '', '', '', '', ''],
+        ['', '', '', '', '', '', '', ''],
+        ['', '', '', '', '', '', '', ''],
+        ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+        ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+      ];
+
+      function renderBoard() {
+        const gridItems = document.querySelectorAll('.grid-item');
+        let index = 0;
+
+        for (let row = 0; row < 8; row++) {
+          for (let col = 0; col < 8; col++) {
+            const piece = board[row][col];
+            gridItems[index].innerHTML = getPieceIcon(piece);
+            index++;
+          }
+        }
+      }
+
+      function getPieceIcon(piece) {
+        const icons = {
+          'r': '<i class="fa-solid fa-chess-rook "></i>',
+          'n': '<i class="fa-solid fa-chess-knight"></i>',
+          'b': '<i class="fa-solid fa-chess-bishop"></i>',
+          'q': '<i class="fa-solid fa-chess-queen"></i>',
+          'k': '<i class="fa-solid fa-chess-king"></i>',
+          'p': '<i class="fa-solid fa-chess-pawn"></i>',
+          'R': '<i class="fa-solid fa-chess-rook p2"></i>',
+          'N': '<i class="fa-solid fa-chess-knight p2"></i>',
+          'B': '<i class="fa-solid fa-chess-bishop p2"></i>',
+          'Q': '<i class="fa-solid fa-chess-queen p2"></i>',
+          'K': '<i class="fa-solid fa-chess-king p2"></i>',
+          'P': '<i class="fa-solid fa-chess-pawn p2"></i>',
+          '': ''
+        };
+
+        return icons[piece];
+      }
+
+      renderBoard();
+
+      //reset board...........................
+      function resetBoard() {
+    // Reset each row of the board array to the initial configuration
+    board[0] = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+    board[1] = ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'];
+    board[2] = ['', '', '', '', '', '', '', ''];
+    board[3] = ['', '', '', '', '', '', '', ''];
+    board[4] = ['', '', '', '', '', '', '', ''];
+    board[5] = ['', '', '', '', '', '', '', ''];
+    board[6] = ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'];
+    board[7] = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+
+    // Clear any selected piece and highlights
+    firstBoxIndex = null;
+    firstBoxpiece = null;
+    firstBoxcase = null;
+    secBoxcase = null;
+    clearHighlights();
+
+    // Set turn back to white
+    turn = 'white'
+    document.getElementById('turnss').style.backgroundColor = 'red'
+    document.getElementById('turnss2').style.backgroundColor = 'rgb(2, 221, 2)'
+
+    // Re-render the board
+    renderBoard();
+
+    // seconds = 60;
+    // minutes
+    //  running = false;
+    // seconds2 = 60;
+    // minutes2 
+    // running2 = false;
+  }
+
+
+// document.getElementById('resetButton').addEventListener('click', resetBoard);
+
+
+      //part two ................... piece selection
+      function selectedSquare(row, col) {
+        const squareIndex = row * 8 + col;
+        const square = document.querySelectorAll('.grid-item')[squareIndex];
+        // square.style.background = color;
+        square.style.background = 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(1, 222, 255, 1.0))';
+        // console.log(`selected square = ${square} and ${squareIndex} and ${square.style.background}`)
+        // if (square.innerHTML !== ''){
+        //   square.style.background = 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(1, 222, 255, 1.0))';}
+      }
+
+      function highlightSquare(row, col, color) {
+        const squareIndex = row * 8 + col;
+        const square = document.querySelectorAll('.grid-item')[squareIndex];
+        square.style.background = color;
+        // square.style.background = 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))';
+      }
+
+      function clearHighlights() {
+        document.querySelectorAll('.grid-item').forEach(square => {
+            square.style.backgroundColor = '';
+            square.style.background = ''; 
+        });
+      }
+
+      document.querySelectorAll('.grid-item').forEach((square, index) => {
+        square.addEventListener('click', () => {
+          const row = Math.floor(index / 8);
+          const col = index % 8;
+          movingPiece(row, col)
+          // selectPiece(row, col);
+          // if (square.innerHTML !== ''){
+          // square.style.background = 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(1, 222, 255, 1.0))';}
+        });
+      });
+
+      let firstBoxIndex = null;
+      let firstBoxpiece = null;
+      let firstBoxcase = null;
+      let secBoxcase = null;
+      let rows = null;
+      let cols = null;
+      let frows = null;
+      let fcols = null;
+      let turn = 'white'; 
+
+function movingPiece(row, col) {
+  let piecee = board[row][col];
+  const squareIndex = row * 8 + col;
+  const square = document.querySelectorAll('.grid-item')[squareIndex];
+  const squarecolor = square.style.background
+
+
+    if (firstBoxIndex === null && piecee !== '') {
+      if (turn === 'white' && piecee === piecee.toUpperCase()) {
+        if (piecee === piecee.toUpperCase()) {
+          firstBoxcase = 'up'
+          console.log(`Letter is ${firstBoxcase}`);
+        } else if (piecee === piecee.toLowerCase()) {
+          firstBoxcase = 'low'
+          console.log(`Letter is ${firstBoxcase}`);
+        }
+        selectPiece(row, col);
+        selectedSquare(row, col)
+
+        firstBoxIndex = squareIndex;
+        firstBoxpiece = piecee;
+        console.log(`Initial action: Box ${firstBoxIndex} clicked`);
+        console.log(`Initial action: Box ${firstBoxpiece} clicked`);
+        console.log(`Initial action: Box ${squarecolor} clicked`);
+      }else if (turn === 'black' && piecee === piecee.toLowerCase()) {
+        if (piecee === piecee.toUpperCase()) {
+          firstBoxcase = 'up'
+          console.log(`Letter is ${firstBoxcase}`);
+        } else if (piecee === piecee.toLowerCase()) {
+          firstBoxcase = 'low'
+          console.log(`Letter is ${firstBoxcase}`);
+        }
+        selectPiece(row, col);
+        selectedSquare(row, col)
+
+        firstBoxIndex = squareIndex;
+        firstBoxpiece = piecee;
+        console.log(`Initial action: Box ${firstBoxIndex} clicked`);
+        console.log(`Initial action: Box ${firstBoxpiece} clicked`);
+        console.log(`Initial action: Box ${squarecolor} clicked`);
+      } else {
+        showMessage('its not your turn!')
+        // alert("It's not your turn!");
+      }
+    } else if (firstBoxIndex !== null && squareIndex !== firstBoxIndex) {
+
+      if (piecee === piecee.toUpperCase()) {
+        secBoxcase = 'up'
+        console.log(`Letter is ${secBoxcase}`);
+      } else if (piecee === piecee.toLowerCase()) {
+        secBoxcase = 'low'
+        console.log(`Letter is ${secBoxcase}`);
+      }
+
+      if (squarecolor === 'radial-gradient(rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))'){
+      console.log(`Follow-up action blue: Box ${squareIndex} clicked`);
+      console.log(`Follow-up action: Box ${squarecolor} clicked`);
+      rows = Math.floor(squareIndex / 8);
+      cols = squareIndex % 8;
+      frows = Math.floor(firstBoxIndex / 8);
+      fcols = firstBoxIndex % 8;
+
+      if(firstBoxpiece === 'P' && frows === 1) {
+        console.log('select a piece');
+        console.log(`selected piece items: ${firstBoxpiece} and row ${frows}`);
+        document.getElementById('popup').classList.add('show');
+        
+      }else if(firstBoxpiece === 'p' && frows === 6) {
+        console.log('select a piece');
+        console.log(`selected piece items: ${firstBoxpiece} and row ${frows}`);
+        document.getElementById('popup2').classList.add('show');
+      }
+
+      board[rows][cols] = board[frows][fcols];
+      board[frows][fcols] = '';
+      
+        
+      clearHighlights()
+      firstBoxIndex = null;
+      firstBoxpiece = null;
+
+      if(turn === 'white'){
+        turn = 'black'
+        document.getElementById('turnss').style.backgroundColor = 'rgb(2, 221, 2)'
+        document.getElementById('turnss2').style.backgroundColor = 'red'
+        if (running === true || running2 === true){
+        pausetime()
+        starttimer2()
+        console.log('blue black turn')
+        }
+      }else if (turn === 'black'){
+        turn = 'white'
+        document.getElementById('turnss').style.backgroundColor = 'red'
+        document.getElementById('turnss2').style.backgroundColor = 'rgb(2, 221, 2)'
+        if (running === true || running2 === true){
+        pausetime2()
+        starttimer()
+        
+        console.log('blue white turn')
+        }
+      }
+
+      }else if (piecee !== '' && squarecolor === 'radial-gradient(rgb(183, 202, 201), rgb(255, 54, 54))'){
+      console.log(`Follow-up action red: Box ${squareIndex} clicked`);
+      console.log(`Follow-up action: Box ${squarecolor} clicked`);
+      rows = Math.floor(squareIndex / 8);
+      cols = squareIndex % 8;
+      frows = Math.floor(firstBoxIndex / 8);
+      fcols = firstBoxIndex % 8;
+
+      if(firstBoxpiece === 'P' && frows === 1) {
+        console.log('select a piece');
+        console.log(`selected piece items: ${firstBoxpiece} and row ${frows}`);
+        document.getElementById('popup').classList.add('show');
+        
+      }else if(firstBoxpiece === 'p' && frows === 6) {
+        console.log('select a piece');
+        console.log(`selected piece items: ${firstBoxpiece} and row ${frows}`);
+        document.getElementById('popup2').classList.add('show');
+      }
+      
+      clearHighlights()
+      firstBoxIndex = null;
+      firstBoxpiece = null;
+
+      if(turn === 'white'){
+        turn = 'black'
+        document.getElementById('turnss').style.backgroundColor = 'rgb(2, 221, 2)'
+        document.getElementById('turnss2').style.backgroundColor = 'red'
+        if (running === true || running2 === true){
+        pausetime()
+        starttimer2()
+        console.log('blue black turn')
+        }
+      }else if (turn === 'black'){
+        turn = 'white'
+        document.getElementById('turnss').style.backgroundColor = 'red'
+        document.getElementById('turnss2').style.backgroundColor = 'rgb(2, 221, 2)';
+        if (running === true || running2 === true){
+          pausetime2()
+          starttimer()
+          console.log('red white turn')
+        }
+      }
+
+
+      if(board[rows][cols] === 'K'){
+        celebratewinner('player2 wins')
+        // showMessage('player2 wins')
+        // alert('player2 wins');
+        pausetime2();
+        resetBoard();
+      } else if(board[rows][cols] === 'k'){
+        celebratewinner('player1 wins')
+        // showMessage('player1 wins')
+        // alert('player1 wins');
+        pausetime2();
+        resetBoard();
+      }else{
+        board[rows][cols] = board[frows][fcols];
+        board[frows][fcols] = '';
+      }
+
+      }else if (firstBoxcase === secBoxcase && piecee !== '') {
+        firstBoxIndex = squareIndex;
+        firstBoxpiece = piecee;
+        console.log(`new Initial action: Box ${firstBoxIndex} clicked`);
+      console.log(`new Initial action: Box ${firstBoxpiece} clicked`);
+      console.log(`new Initial action: Box ${squarecolor} clicked`);
+      selectPiece(row, col);
+      selectedSquare(row, col)
+      }
+      else{
+        showMessage('invalid move')
+        // alert('invalid move')
+      }
+      // Perform the follow-up action here
+      
+    }
+    renderBoard()
+}
+
+      
+
+      function selectopt(pieece) {
+        board[rows][cols] = pieece;
+        board[frows][fcols] = '';
+
+        document.getElementById('popup').classList.remove('show');
+        document.getElementById('popup2').classList.remove('show');
+        renderBoard();
+      }
+
+      function selectPiece(row, col) {
+        const piece = board[row][col];
+        // document.querySelectorAll('.grid-item').forEach((square) => {
+        // var square = document.querySelectorAll('.grid-item');
+        // square.addEventListener('click', () => {
+        //   if (square.innerHTML !== ''){
+        //   square.style.background = 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(1, 222, 255, 1.0))';}
+        // });
+      // });
+        selectedSquare(row, col);
+        clearHighlights();
+
+        if (piece) {
+
+          if (piece === 'P') { // White pawn
+            // Check if the square in front is empty
+            if (row > 0 && board[row - 1][col] === '') {
+                highlightSquare(row - 1, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))'); // Highlight the square in front
+            }
+            // Check if it's the pawn's first move and the two squares ahead are empty
+            if (row === 6 && board[row - 1][col] === '' && board[row - 2][col] === '') {
+                highlightSquare(row - 2, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))'); // Highlight the square two steps ahead
+            }
+
+            if(col < 7 && board[row - 1][col + 1] === 'r' || board[row - 1][col + 1] === 'n' || board[row - 1][col + 1] === 'b' || board[row - 1][col + 1] === 'q' || board[row - 1][col + 1] === 'k' || board[row - 1][col + 1] === 'p'){
+              highlightSquare(row - 1, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+            }
+
+            if(col > 0 && board[row - 1][col - 1] === 'r' || board[row - 1][col - 1] === 'n' || board[row - 1][col - 1] === 'b' || board[row - 1][col - 1] === 'q' || board[row - 1][col - 1] === 'k' || board[row - 1][col - 1] === 'p'){
+              highlightSquare(row - 1, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+            }
+          }
+   //................. for rook movement ..............
+          if (piece === 'R') { // White rook
+            // Check all squares upwards
+            for (let r = row - 1; r >= 0; r--) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'R' || board[r][col] === 'N' || board[r][col] === 'B' || 
+               board[r][col] === 'Q' || board[r][col] === 'K' || board[r][col] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares downwards
+            for (let r = row + 1; r < 8; r++) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'R' || board[r][col] === 'N' || board[r][col] === 'B' || 
+               board[r][col] === 'Q' || board[r][col] === 'K' || board[r][col] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the left
+            for (let c = col - 1; c >= 0; c--) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'R' || board[row][c] === 'N' || board[row][c] === 'B' || 
+               board[row][c] === 'Q' || board[row][c] === 'K' || board[row][c] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the right
+            for (let c = col + 1; c < 8; c++) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'R' || board[row][c] === 'N' || board[row][c] === 'B' || 
+               board[row][c] === 'Q' || board[row][c] === 'K' || board[row][c] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                    break; // Stop if a piece is encountered
+                }
+            }
+          }
+    //.............for bishop movement...............
+          if(piece === 'B') { 
+            for (let r = row - 1, c = col + 1; r >= 0 && c < 8; r--, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c]=== 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row - 1, c = col - 1; r >= 0 && c >= 0; r--, c--) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c]=== 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col + 1; r < 8 && c < 8; r++, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c]=== 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col - 1; r < 8 && c >= 0; r++, c--) {
+              if (board[r][c] === '') {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c] === 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; // Stop if the square has one of your own pieces
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                  break; // Stop if a piece is encountered
+              }
+            }
+
+          }
+
+  // ............ MOVEMENT FOR QUEEN ..................//
+
+          if (piece === 'Q') {
+            for (let r = row - 1, c = col + 1; r >= 0 && c < 8; r--, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c]=== 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row - 1, c = col - 1; r >= 0 && c >= 0; r--, c--) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c]=== 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col + 1; r < 8 && c < 8; r++, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c]=== 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col - 1; r < 8 && c >= 0; r++, c--) {
+              if (board[r][c] === '') {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'R' || board[r][c] === 'N' || board[r][c] === 'B' || board[r][c] === 'Q' || board[r][c] === 'K' || board[r][c] === 'P') {
+                  break; // Stop if the square has one of your own pieces
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                  break; // Stop if a piece is encountered
+              }
+            }
+
+            for (let r = row - 1; r >= 0; r--) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'R' || board[r][col] === 'N' || board[r][col] === 'B' || 
+               board[r][col] === 'Q' || board[r][col] === 'K' || board[r][col] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares downwards
+            for (let r = row + 1; r < 8; r++) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'R' || board[r][col] === 'N' || board[r][col] === 'B' || 
+               board[r][col] === 'Q' || board[r][col] === 'K' || board[r][col] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the left
+            for (let c = col - 1; c >= 0; c--) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'R' || board[row][c] === 'N' || board[row][c] === 'B' || 
+               board[row][c] === 'Q' || board[row][c] === 'K' || board[row][c] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the right
+            for (let c = col + 1; c < 8; c++) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'R' || board[row][c] === 'N' || board[row][c] === 'B' || 
+               board[row][c] === 'Q' || board[row][c] === 'K' || board[row][c] === 'P') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                    break; // Stop if a piece is encountered
+                }
+            }
+          }
+
+  //............. for king movement ......................
+
+          if (piece === 'K') {
+            const opponentPieces = ['r', 'n', 'b', 'q', 'k', 'p'];
+            if (row > 0 && board[row - 1][col] === '') {
+                highlightSquare(row - 1, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row > 0){
+              if (board[row - 1][col] === 'r' || board[row - 1][col] === 'n' || board[row - 1][col] === 'b' || board[row - 1][col] === 'q' || board[row - 1][col] === 'k' || board[row - 1][col] === 'p') {
+                highlightSquare(row - 1, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row < 7 && board[row + 1][col] === '') {
+                highlightSquare(row + 1, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row < 7) {
+              if(board[row + 1][col] === 'r' || board[row + 1][col] === 'n' || board[row + 1][col] === 'b' || board[row + 1][col] === 'q' || board[row + 1][col] === 'k' || board[row + 1][col] === 'p'){
+                highlightSquare(row + 1, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && board[row][col - 1] === '') {
+                highlightSquare(row, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0){
+              if (board[row][col - 1] === 'r' || board[row][col - 1] === 'n' || board[row][col - 1] === 'b' || board[row][col - 1] === 'q' || board[row][col - 1] === 'k' || board[row][col - 1] === 'p'){
+                highlightSquare(row, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && board[row][col + 1] === '') {
+              highlightSquare(row, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7) {
+             if(board[row][col + 1] === 'r' || board[row][col + 1] === 'n' || board[row][col + 1] === 'b' || board[row][col + 1] === 'q' || board[row][col + 1] === 'k' || board[row][col + 1] === 'p'){
+                highlightSquare(row, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row > 0 && board[row - 1][col + 1] === '') {
+              highlightSquare(row - 1, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row > 0){
+              if(board[row - 1][col + 1] === 'r' || board[row - 1][col + 1] === 'n' || board[row - 1][col + 1] === 'b' || board[row - 1][col + 1] === 'q' || board[row - 1][col + 1] === 'k' || board[row - 1][col + 1] === 'p'){
+                highlightSquare(row - 1, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row > 0 && board[row - 1][col - 1] === '') {
+              highlightSquare(row - 1, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0 && row > 0){
+             if(board[row - 1][col - 1] === 'r' || board[row - 1][col - 1] === 'n' || board[row - 1][col - 1] === 'b' || board[row - 1][col - 1] === 'q' || board[row - 1][col - 1] === 'k' || board[row - 1][col - 1] === 'p'){
+                highlightSquare(row - 1, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row < 7 && board[row + 1][col + 1] === '') {
+              highlightSquare(row + 1, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row < 7){
+              if(board[row + 1][col + 1] === 'r' || board[row + 1][col + 1] === 'n' || board[row + 1][col + 1] === 'b' || board[row + 1][col + 1] === 'q' || board[row + 1][col + 1] === 'k' || board[row + 1][col + 1] === 'p'){
+                highlightSquare(row + 1, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row < 7 && board[row + 1][col - 1] === '') {
+                highlightSquare(row + 1, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if (col > 0 && row < 7){
+              if(board[row + 1][col - 1] === 'r' || board[row + 1][col - 1] === 'n' || board[row + 1][col - 1] === 'b' || board[row + 1][col - 1] === 'q' || board[row + 1][col - 1] === 'k' || board[row + 1][col - 1] === 'p'){
+                highlightSquare(row + 1, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+          }
+
+  //...................movement for knight ..................//
+
+          if (piece === 'N'){
+            if (row > 1 && col < 7 && board[row - 2][col + 1] === '') {
+                highlightSquare(row - 2, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row > 1 && col < 7){
+              if (board[row - 2][col + 1] === 'r' || board[row - 2][col + 1] === 'n' || board[row - 2][col + 1] === 'b' || board[row - 2][col + 1] === 'q' || board[row - 2][col + 1] === 'k' || board[row - 2][col + 1] === 'p') {
+                highlightSquare(row - 2, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row > 1 && board[row - 2][col - 1] === '') {
+                highlightSquare(row - 2, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row > 1){
+              if (board[row - 2][col - 1] === 'r' || board[row - 2][col - 1] === 'n' || board[row - 2][col - 1] === 'b' || board[row - 2][col - 1] === 'q' || board[row - 2][col - 1] === 'k' || board[row - 2][col - 1] === 'p') {
+                highlightSquare(row - 2, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row < 6 && board[row + 2][col - 1] === '') {
+                highlightSquare(row + 2, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row < 6) {
+              if(board[row + 2][col -1] === 'r' || board[row + 2][col -1] === 'n' || board[row + 2][col -1] === 'b' || board[row + 2][col -1] === 'q' || board[row + 2][col -1] === 'k' || board[row + 2][col -1] === 'p'){
+                highlightSquare(row + 2, col -1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row < 6 && board[row + 2][col + 1] === '') {
+                highlightSquare(row + 2, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row < 6) {
+              if(board[row + 2][col + 1] === 'r' || board[row + 2][col + 1] === 'n' || board[row + 2][col + 1] === 'b' || board[row + 2][col + 1] === 'q' || board[row + 2][col + 1] === 'k' || board[row + 2][col + 1] === 'p'){
+                highlightSquare(row + 2, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row > 0 && board[row - 1][col - 2] === '') {
+                highlightSquare(row - 1, col - 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0 && row > 0){
+              if (board[row - 1][col - 2] === 'r' || board[row - 1][col - 2] === 'n' || board[row - 1][col - 2] === 'b' || board[row - 1][col - 2] === 'q' || board[row - 1][col - 2] === 'k' || board[row - 1][col - 2] === 'p'){
+                highlightSquare(row -1, col - 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row < 7 && board[row + 1][col - 2] === '') {
+                highlightSquare(row + 1, col - 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0 && row < 7){
+              if (board[row + 1][col - 2] === 'r' || board[row + 1][col - 2] === 'n' || board[row + 1][col - 2] === 'b' || board[row + 1][col - 2] === 'q' || board[row + 1][col - 2] === 'k' || board[row + 1][col - 2] === 'p'){
+                highlightSquare(row + 1, col - 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row > 0 && board[row - 1][col + 2] === '') {
+              highlightSquare(row - 1, col + 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row > 0) {
+             if(board[row - 1][col + 2] === 'r' || board[row - 1][col + 2] === 'n' || board[row - 1][col + 2] === 'b' || board[row - 1][col + 2] === 'q' || board[row - 1][col + 2] === 'k' || board[row - 1][col + 2] === 'p'){
+                highlightSquare(row - 1, col + 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row < 7 && board[row + 1][col + 2] === '') {
+              highlightSquare(row + 1, col + 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row < 7) {
+             if(board[row + 1][col + 2] === 'r' || board[row + 1][col + 2] === 'n' || board[row + 1][col + 2] === 'b' || board[row + 1][col + 2] === 'q' || board[row + 1][col + 2] === 'k' || board[row + 1][col + 2] === 'p'){
+                highlightSquare(row + 1, col + 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+          }
+
+  //......................... MOVEMENT FOR BLACKS ....................//
+
+  if (piece === 'p') { // White pawn
+            // Check if the square in front is empty
+            if (row < 7 && board[row + 1][col] === '') {
+                highlightSquare(row + 1, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))'); // Highlight the square in front
+            }
+            // Check if it's the pawn's first move and the two squares ahead are empty
+            if (row === 1 && board[row + 1][col] === '' && board[row + 2][col] === '') {
+                highlightSquare(row + 2, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))'); // Highlight the square two steps ahead
+            }
+
+            if(col < 7 && board[row + 1][col + 1] === 'R' || board[row + 1][col + 1] === 'N' || board[row + 1][col + 1] === 'B' || board[row + 1][col + 1] === 'Q' || board[row + 1][col + 1] === 'K' || board[row + 1][col + 1] === 'P'){
+              highlightSquare(row + 1, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+            }
+
+            if(col > 0 && board[row + 1][col - 1] === 'R' || board[row + 1][col - 1] === 'N' || board[row + 1][col - 1] === 'B' || board[row + 1][col - 1] === 'Q' || board[row + 1][col - 1] === 'K' || board[row + 1][col - 1] === 'P'){
+              highlightSquare(row + 1, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+            }
+          }
+//................. for rook movement ..............
+          if (piece === 'r') { 
+            for (let r = row - 1; r >= 0; r--) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'r' || board[r][col] === 'n' || board[r][col] === 'b' || 
+              board[r][col] === 'q' || board[r][col] === 'k' || board[r][col] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares downwards
+            for (let r = row + 1; r < 8; r++) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'r' || board[r][col] === 'n' || board[r][col] === 'b' || 
+              board[r][col] === 'q' || board[r][col] === 'k' || board[r][col] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the left
+            for (let c = col - 1; c >= 0; c--) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'r' || board[row][c] === 'n' || board[row][c] === 'b' || 
+              board[row][c] === 'q' || board[row][c] === 'k' || board[row][c] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the right
+            for (let c = col + 1; c < 8; c++) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'r' || board[row][c] === 'n' || board[row][c] === 'b' || 
+              board[row][c] === 'q' || board[row][c] === 'k' || board[row][c] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                    break; // Stop if a piece is encountered
+                }
+            }
+          }
+        //.............for bishop movement...............
+          if(piece === 'b') { 
+            for (let r = row - 1, c = col + 1; r >= 0 && c < 8; r--, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c]=== 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row - 1, c = col - 1; r >= 0 && c >= 0; r--, c--) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c]=== 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col + 1; r < 8 && c < 8; r++, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c]=== 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col - 1; r < 8 && c >= 0; r++, c--) {
+              if (board[r][c] === '') {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c] === 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; // Stop if the square has one of your own pieces
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                  break; // Stop if a piece is encountered
+              }
+            }
+
+          }
+
+        // ............ MOVEMENT FOR QUEEN ..................//
+
+          if (piece === 'q') {
+            for (let r = row - 1, c = col + 1; r >= 0 && c < 8; r--, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c]=== 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row - 1, c = col - 1; r >= 0 && c >= 0; r--, c--) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c]=== 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col + 1; r < 8 && c < 8; r++, c++) {
+              if (board[r][c] === '') {
+                highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c]=== 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; 
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                break;
+              }
+            }
+
+            for (let r = row + 1, c = col - 1; r < 8 && c >= 0; r++, c--) {
+              if (board[r][c] === '') {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+              } else if (board[r][c] === 'r' || board[r][c] === 'n' || board[r][c] === 'b' || board[r][c] === 'q' || board[r][c] === 'k' || board[r][c] === 'p') {
+                  break; // Stop if the square has one of your own pieces
+              } else {
+                  highlightSquare(r, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                  break; // Stop if a piece is encountered
+              }
+            }
+
+            for (let r = row - 1; r >= 0; r--) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'r' || board[r][col] === 'n' || board[r][col] === 'b' || 
+              board[r][col] === 'q' || board[r][col] === 'k' || board[r][col] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares downwards
+            for (let r = row + 1; r < 8; r++) {
+                if (board[r][col] === '') {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[r][col] === 'r' || board[r][col] === 'n' || board[r][col] === 'b' || 
+              board[r][col] === 'q' || board[r][col] === 'k' || board[r][col] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(r, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the left
+            for (let c = col - 1; c >= 0; c--) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'r' || board[row][c] === 'n' || board[row][c] === 'b' || 
+              board[row][c] === 'q' || board[row][c] === 'k' || board[row][c] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); // Can capture an opponent's piece
+                    break; // Stop if a piece is encountered
+                }
+            }
+
+            // Check all squares to the right
+            for (let c = col + 1; c < 8; c++) {
+                if (board[row][c] === '') {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+                } else if (board[row][c] === 'r' || board[row][c] === 'n' || board[row][c] === 'b' || 
+              board[row][c] === 'q' || board[row][c] === 'k' || board[row][c] === 'p') {
+                    break; // Stop if the square has one of your own pieces
+                } else {
+                    highlightSquare(row, c, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))'); 
+                    break; // Stop if a piece is encountered
+                }
+            }
+          }
+
+        //............. for king movement ......................
+
+          if (piece === 'k') {
+            const opponentPieces = ['R', 'N', 'B', 'Q', 'K', 'P'];
+            if (row > 0 && board[row - 1][col] === '') {
+                highlightSquare(row - 1, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row > 0){
+              if (board[row - 1][col] === 'R' || board[row - 1][col] === 'N' || board[row - 1][col] === 'B' || board[row - 1][col] === 'Q' || board[row - 1][col] === 'K' || board[row - 1][col] === 'P') {
+                highlightSquare(row - 1, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row < 7 && board[row + 1][col] === '') {
+                highlightSquare(row + 1, col, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row < 7) {
+              if(board[row + 1][col] === 'R' || board[row + 1][col] === 'N' || board[row + 1][col] === 'B' || board[row + 1][col] === 'Q' || board[row + 1][col] === 'K' || board[row + 1][col] === 'P'){
+                highlightSquare(row + 1, col, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && board[row][col - 1] === '') {
+                highlightSquare(row, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0){
+              if (board[row][col - 1] === 'R' || board[row][col - 1] === 'N' || board[row][col - 1] === 'B' || board[row][col - 1] === 'Q' || board[row][col - 1] === 'K' || board[row][col - 1] === 'P'){
+                highlightSquare(row, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && board[row][col + 1] === '') {
+              highlightSquare(row, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7) {
+            if(board[row][col + 1] === 'R' || board[row][col + 1] === 'N' || board[row][col + 1] === 'B' || board[row][col + 1] === 'Q' || board[row][col + 1] === 'K' || board[row][col + 1] === 'P'){
+                highlightSquare(row, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row > 0 && board[row - 1][col + 1] === '') {
+              highlightSquare(row - 1, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row > 0){
+              if(board[row - 1][col + 1] === 'R' || board[row - 1][col + 1] === 'N' || board[row - 1][col + 1] === 'B' || board[row - 1][col + 1] === 'Q' || board[row - 1][col + 1] === 'K' || board[row - 1][col + 1] === 'P'){
+                highlightSquare(row - 1, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row > 0 && board[row - 1][col - 1] === '') {
+              highlightSquare(row - 1, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0 && row > 0){
+            if(board[row - 1][col - 1] === 'R' || board[row - 1][col - 1] === 'N' || board[row - 1][col - 1] === 'B' || board[row - 1][col - 1] === 'Q' || board[row - 1][col - 1] === 'K' || board[row - 1][col - 1] === 'P'){
+                highlightSquare(row - 1, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row < 7 && board[row + 1][col + 1] === '') {
+              highlightSquare(row + 1, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row < 7){
+              if(board[row + 1][col + 1] === 'R' || board[row + 1][col + 1] === 'N' || board[row + 1][col + 1] === 'B' || board[row + 1][col + 1] === 'Q' || board[row + 1][col + 1] === 'K' || board[row + 1][col + 1] === 'P'){
+                highlightSquare(row + 1, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row < 7 && board[row + 1][col - 1] === '') {
+                highlightSquare(row + 1, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if (col > 0 && row < 7){
+              if(board[row + 1][col - 1] === 'R' || board[row + 1][col - 1] === 'N' || board[row + 1][col - 1] === 'B' || board[row + 1][col - 1] === 'Q' || board[row + 1][col - 1] === 'K' || board[row + 1][col - 1] === 'P'){
+                highlightSquare(row + 1, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+          }
+
+        //...................movement for knight ..................//
+
+          if (piece === 'n'){
+            if (row > 1 && col < 7 && board[row - 2][col + 1] === '') {
+                highlightSquare(row - 2, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row > 1 && col < 7){
+              if (board[row - 2][col + 1] === 'R' || board[row - 2][col + 1] === 'N' || board[row - 2][col + 1] === 'B' || board[row - 2][col + 1] === 'Q' || board[row - 2][col + 1] === 'K' || board[row - 2][col + 1] === 'P') {
+                highlightSquare(row - 2, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row > 1 && board[row - 2][col - 1] === '') {
+                highlightSquare(row - 2, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row > 1){
+              if (board[row - 2][col - 1] === 'R' || board[row - 2][col - 1] === 'N' || board[row - 2][col - 1] === 'B' || board[row - 2][col - 1] === 'Q' || board[row - 2][col - 1] === 'K' || board[row - 2][col - 1] === 'P') {
+                highlightSquare(row - 2, col - 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row < 6 && board[row + 2][col - 1] === '') {
+                highlightSquare(row + 2, col - 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row < 6) {
+              if(board[row + 2][col -1] === 'R' || board[row + 2][col -1] === 'N' || board[row + 2][col -1] === 'B' || board[row + 2][col -1] === 'Q' || board[row + 2][col -1] === 'K' || board[row + 2][col -1] === 'P'){
+                highlightSquare(row + 2, col -1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (row < 6 && board[row + 2][col + 1] === '') {
+                highlightSquare(row + 2, col + 1, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(row < 6) {
+              if(board[row + 2][col + 1] === 'R' || board[row + 2][col + 1] === 'N' || board[row + 2][col + 1] === 'B' || board[row + 2][col + 1] === 'Q' || board[row + 2][col + 1] === 'K' || board[row + 2][col + 1] === 'P'){
+                highlightSquare(row + 2, col + 1, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row > 0 && board[row - 1][col - 2] === '') {
+                highlightSquare(row - 1, col - 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0 && row > 0){
+              if (board[row - 1][col - 2] === 'R' || board[row - 1][col - 2] === 'N' || board[row - 1][col - 2] === 'B' || board[row - 1][col - 2] === 'Q' || board[row - 1][col - 2] === 'K' || board[row - 1][col - 2] === 'P'){
+                highlightSquare(row -1, col - 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col > 0 && row < 7 && board[row + 1][col - 2] === '') {
+                highlightSquare(row + 1, col - 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col > 0 && row < 7){
+              if (board[row + 1][col - 2] === 'R' || board[row + 1][col - 2] === 'N' || board[row + 1][col - 2] === 'B' || board[row + 1][col - 2] === 'Q' || board[row + 1][col - 2] === 'K' || board[row + 1][col - 2] === 'P'){
+                highlightSquare(row + 1, col - 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row > 0 && board[row - 1][col + 2] === '') {
+              highlightSquare(row - 1, col + 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row > 0) {
+            if(board[row - 1][col + 2] === 'R' || board[row - 1][col + 2] === 'N' || board[row - 1][col + 2] === 'B' || board[row - 1][col + 2] === 'Q' || board[row - 1][col + 2] === 'K' || board[row - 1][col + 2] === 'P'){
+                highlightSquare(row - 1, col + 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+            if (col < 7 && row < 7 && board[row + 1][col + 2] === '') {
+              highlightSquare(row + 1, col + 2, 'radial-gradient(at center, rgba(198, 204, 240, 0.5), rgba(74, 158, 254, 0.5))');
+            } else if(col < 7 && row < 7) {
+            if(board[row + 1][col + 2] === 'R' || board[row + 1][col + 2] === 'N' || board[row + 1][col + 2] === 'B' || board[row + 1][col + 2] === 'Q' || board[row + 1][col + 2] === 'K' || board[row + 1][col + 2] === 'P'){
+                highlightSquare(row + 1, col + 2, 'radial-gradient(at center, rgba(183, 202, 201, 1.0), rgba(255, 54, 54, 1.0))');
+              }
+            }
+
+          }
+
+        }
+      }
+
+      // move validation .......
+
+      function isValidMove(piece, startRow, startCol, endRow, endCol) {
+        switch (piece.toLowerCase()) {
+          case 'p':
+            return isValidPawnMove(startRow, startCol, endRow, endCol);
+          // Add other pieces here
+          default:
+            return false;
+        }
+      }
+
+      function isValidPawnMove(startRow, startCol, endRow, endCol) {
+        const direction = board[startRow][startCol] === 'P' ? -1 : 1;
+        return (endRow === startRow + direction && endCol === startCol) || 
+              (endRow === startRow + direction && Math.abs(endCol - startCol) === 1);
+      }
+
+      //movement .....................................
+      function movePiece(startRow, startCol, endRow, endCol) {
+        if (isValidMove(board[startRow][startCol], startRow, startCol, endRow, endCol)) {
+          board[endRow][endCol] = board[startRow][startCol];
+          board[startRow][startCol] = '';
+          renderBoard();
+        } else {
+          console.log('Invalid move');
+        }
+      }
+
+      //taking turns ..................................
+      let currentPlayer = 'white';
+
+      function choosePiece(row, col) {
+        const piece = board[row][col];
+        if (piece && (currentPlayer === 'white' ? piece === piece.toUpperCase() : piece === piece.toLowerCase())) {
+          // Handle move
+        }
+      }
+
+      function movePiece(startRow, startCol, endRow, endCol) {
+        if (isValidMove(board[startRow][startCol], startRow, startCol, endRow, endCol)) {
+          board[endRow][endCol] = board[startRow][startCol];
+          board[startRow][startCol] = '';
+          renderBoard();
+          currentPlayer = currentPlayer === 'white' ? 'black' : 'white';
+        } else {
+          console.log('Invalid move');
+        }
+      }
+
+  </script>
+</body>
+</html>
+
